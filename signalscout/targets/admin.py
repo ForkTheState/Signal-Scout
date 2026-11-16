@@ -21,7 +21,7 @@ class TargetAdmin(admin.ModelAdmin):
 @admin.register(Watcher)
 class WatcherAdmin(admin.ModelAdmin):
     list_display = ('mac_address', 'device_type', 'deployment_location', 'firmware_version', "notes", 'is_active', 'auto_update_enabled', 'last_uploaded', 'last_seen')
-    search_fields = ('mac_address', 'device_type', 'deployment_location', 'is_active', 'last_seen', 'firmware_version')
+    search_fields = ('mac_address', 'device_type', 'deployment_location__name', 'is_active', 'last_seen', 'firmware_version')
     ordering = ('-is_active', '-last_seen')
 
 @admin.register(DeploymentLocation)
