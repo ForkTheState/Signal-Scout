@@ -2,6 +2,11 @@ import secrets
 from django.db import models
 import os
 
+from django.core.files.storage import FileSystemStorage
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+overwrite_storage = FileSystemStorage(allow_overwrite=True)
+
 
 def generate_auth_key():
     return secrets.token_hex(32)
@@ -185,10 +190,15 @@ class FirmwareBinary(models.Model):
     ]
     release = models.ForeignKey(FirmwareRelease, on_delete=models.CASCADE, related_name='binaries')
     hardware_target = models.CharField(max_length=32, choices=CHIP_CHOICES)
-    binary_file = models.FileField(upload_to=firmware_upload_path, help_text="Upload the UNENCRYPTED .bin file here")
+    binary_file = models.FileField(upload_to=firmware_upload_path, storage=overwrite_storage, help_text="Upload the UNENCRYPTED .bin file here")
 
     class Meta:
         unique_together = ('release', 'hardware_target')
 
     def __str__(self):
         return f"{self.hardware_target} binary for v{self.release.version}"
+
+@receiver(post_delete, sender=FirmwareBinary)
+def delete_firmware_file_on_delete(sender, instance, **kwargs):
+    if instance.binary_file:
+        instance.binary_file.delete(save=False)
