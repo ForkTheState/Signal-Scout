@@ -16,8 +16,8 @@ Assuming Ubuntu 24.04 LTS OS and systemd. Only thing that may need to change bet
 Clone the project to your deployment directory, assumed to be /opt/.
 ``` bash
 cd /opt/
-git clone signalscout.git
-cd ./signalscout/
+git clone https://github.com/ForkTheState/Signal-Scout
+cd ./Signal-Scout/
 ```
 
 ### 2: Configure the Environment
@@ -45,7 +45,7 @@ python manage.py collectstatic --noinput
 ### 5: Create a service account
 ``` bash
 sudo useradd --system --no-create-home signalscout
-sudo chown -R signalscout:www-data /opt/signalscout
+sudo chown -R signalscout:www-data /opt/Signal-Scout/
 ```
 
 ### 6: Configure the Systemd Service
@@ -61,8 +61,8 @@ After=network.target
 [Service]
 User=signalscout
 Group=www-data
-WorkingDirectory=/opt/signalscout/signalscout
-ExecStart=/opt/signalscout/env/bin/gunicorn --workers 3 --bind 0.0.0.0:8000 signalscout.wsgi:application
+WorkingDirectory=/opt/Signal-Scout/signalscout
+ExecStart=/opt/Signal-Scout/env/bin/gunicorn --workers 3 --bind 0.0.0.0:8000 signalscout.wsgi:application
 ExecReload=/bin/kill -HUP $MAINPID
 
 [Install]
